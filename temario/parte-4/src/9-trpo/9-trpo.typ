@@ -162,5 +162,126 @@
 
 #slide(title:"Comparación de políticas")[
 
+  Si queremos evitar que una política cambie demasiado con respecto a otra...
 
+  #grayed[¿Cómo podemos medir cuánto difieren dos políticas?]
+
+]
+
+// *****************************************************************************
+
+#focus-slide("Divergencia KL")
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  La #stress[divergencia de Kullback-Leibler] (KL) es una medidade la similitud o diferencia entre dos distribuciones de probabilidad.
+
+  - Sean $P$ y $Q$ dos distribuciones de probabilidad de una variable aleatoria discreta $x$, entonces:
+
+  #grayed[$ D_("KL") = sum_x P(x) ln P(x) / Q(x) $]
+
+  #text(size:15pt)[_Promedio ponderado por la diferencia logarítmica entre las probabilidades asignadas por $P$ y $Q$ a cada evento._]
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  #grayed[$ D_("KL") = sum_x P(x) ln P(x) / Q(x) $]
+
+  - Solamente se define si $P$ y $Q$ suman 1, y si $Q(x) > 0$ para todo $x$ tal que $P(x) > 0$.
+
+  - Es *siempre positiva*, *no  simétrica* y nula si y sólo si $P = Q$.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  Veamos en qué consiste paso a paso ...
+
+  - Si asignamos probabilidad $p$ a un evento, y dicho evento ocurre, su *"sorpresa"* se mide como
+
+  #grayed[$ -ln p $]
+
+  - Si $p=1$, la sorpresa es 0. Si $p$ es muy pequeña, la sorpresa es muy grande. 
+  
+  - Utilizamos $ln$ porque convierte los productos en sumas: la probabilidad de dos eventos independientes se multiplica, pero las sorpresas de dos eventos independientes se suma.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  - Si los datos provienen de $P$ y usamos $P$ para predecir, la sorpresa media es la *entropía*:
+
+  #grayed[$ H(P) = sum_x P(x) (-ln P(x)) $]
+
+  - Si los datos vienen de $P$ (realidad) y usamos $Q$ para predecir, la sorpresa media es la *entropía cruzada*:
+
+  #grayed[$ H(P,Q) = sum_x P(x) (-ln Q(x)) $]
+]
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+ Por tanto, la divergencia KL mide *cuánta sopresa extra* obtenemos al usar $Q$ para predecir cuando los datos provienen de $P$:
+
+  $ D_("KL")(P||Q) &= H(P,Q) - H(P) \
+  &= sum_x P(x) (-ln Q(x) + ln P(x)) \
+  &= sum_x P(x) ln P(x) / Q(x) $
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  #grayed[$ D_("KL")(P||Q) = sum_x P(x) ln P(x) / Q(x) $]
+
+  - Si $P(x) = 0$, el término se toma como $0$ $->$ lo que nunca ocurre en la realidad no cuenta.
+
+  - Si $Q(x) = 0$ pero $P(x) > 0$, el cociente se dispara a infinito y la divergencia KL es infinita $->$ $Q$ declaró imposible algo que sí pasa ("sorpresa infinita").
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  La *versión continua* de la divergencia KL se define tal que:
+
+  #grayed[$ D_("KL")(P||Q) = integral p(x) ln p(x)/q(x) "dx" $]
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  Una forma compacta de expresar la divergencia KL es mediante la *esperanza*:
+
+  #grayed[$ D_"KL" (P||Q) = EE_(x ~ P)[ln P(x) - ln Q(x)] $]
+
+  - Si no podemos sumar todos los valores, tomamos muestras de $P$, calculamos las diferencias y promediamos.
+
+]
+
+// *****************************************************************************
+
+#focus-slide("Comparando políticas")
+
+// *****************************************************************************
+
+#slide(title:"Comparando políticas")[
+
+  Dado que las políticas definen distribuciones de probabilidad, podemos compararlas mediante la divergencia KL:
+
+  $ $
 ]

@@ -44,6 +44,7 @@ Principales fuentes empleadas en la elaboración de este temario:
 
 - Sutton, R. S., & Barto, A. G. (2018). Reinforcement learning: An introduction. MIT Press.
 - Morales, M. (2020). Grokking deep reinforcement learning. Manning Publications.
+- [OpenAI. Spinning Up in Deep RL](https://spinningup.openai.com/en/latest/)
 - [Coursera RL Specialization](https://www.coursera.org/specializations/reinforcement-learning).
 - [RL course by David Silver](https://www.youtube.com/watch?v=2pWv7GOvuf0&list=PLqYmG7hTraZDM-OYHWgPebj2MfCFzFObQ).
 
