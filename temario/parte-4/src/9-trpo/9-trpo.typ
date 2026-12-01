@@ -257,7 +257,7 @@
 
   La *versión continua* de la divergencia KL se define tal que:
 
-  #grayed[$ D_("KL")(P||Q) = integral p(x) ln p(x)/q(x) "dx" $]
+  #grayed[$ D_("KL")(P||Q) = integral_(-infinity)^infinity p(x) ln p(x)/q(x) "dx" $]
 
 ]
 
@@ -283,5 +283,45 @@
 
   Dado que las políticas definen distribuciones de probabilidad, podemos compararlas mediante la divergencia KL:
 
-  $ $
+  #grayed[$ D_"KL" (pi_bold(theta) || pi_bold(theta)') = EE_(a ~ pi_bold(theta))[ln pi_bold(theta) (a|s) - ln pi_bold(theta)' (a|s)] $]
+]
+
+// *****************************************************************************
+
+#slide(title:"Comparando políticas")[
+
+  #grayed[$ D_"KL" (pi_bold(theta) || pi_bold(theta)') = EE_(a ~ pi_bold(theta))[ln pi_bold(theta) (a|s) - ln pi_bold(theta)' (a|s)] $]
+
+  - Tomando las acciones que la política anterior $pi_bold(theta)$ habría tomado, medimos la diferencia entre la probabilidad que asigna a esas acciones y la probabilidad que asigna la nueva política $pi_bold(theta)'$
+
+  - $pi_bold(theta)'$ puede cambiar sus preferencias, pero no puedo considerar casi imposibles las acciones que $pi_bold(theta)$ tomaba con frecuencia.
+]
+
+// *****************************************************************************
+
+#slide(title: "Formulación de TRPO")[
+
+  TRPO resuelve, en cada iteración, el siguiente #stress[problema de optimización]:
+
+  #grayed[$ max_(bold(theta)) EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] $]
+  
+  sujeto a:
+
+  #grayed[$ EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
+
+  - Un valor t
+
+]
+
+// *****************************************************************************
+
+#slide(title: "Formulación de TRPO")[
+
+  #grayed[$ max_(bold(theta)) EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] \
+  s.t. #v(1cm) EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
+
+  - El objetivo es una estimación de cuánto mejoraría $pi_bold(theta)'$ usando datos de $pi_bold(theta)$.
+  - El cociente de importancia $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ corrige el sesgo introducido al usar datos de la política anterior (_importance sampling_).
+  - $A(s,a)$ es la ventaja: cuanto mejor fue la acción $a$ en el estado $s$ comparado con la política actual, más queremos favorecerla.
+
 ]
