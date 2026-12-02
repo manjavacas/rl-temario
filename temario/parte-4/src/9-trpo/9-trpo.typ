@@ -13,6 +13,9 @@
 
 #let colmath(x, color: red) = text(fill: color)[$#x$]
 
+#let blue = blue
+#let green = green
+
 // *****************************************************************************
 
 #front-slide(
@@ -58,7 +61,7 @@
     #image("images/funcion_ventaja.png")
   ]
   
-  Es decir, describe cómo de bueno es tomar la acción $a_t$ en el estado $s_t$ comparado con elegir aleatoriamente una acción de acuerdo a la política actual.
+  Es decir, describe cómo de bueno es tomar $a_t$ en $s_t$ en comparación con el valor estimado $v(s_t)$.
 ]
 
 // *****************************************************************************
@@ -156,13 +159,19 @@
 
   #emoji.checkmark *Garantías teóricas*: en determinadas condiciones, mejora monotónica en el rendimiento de la política (cada actualización da lugar a una política que es al menos tan buena como la anterior).
 
+    - Menor dependencia de hiperparámetros.
+
 ]
 
 // *****************************************************************************
 
 #slide(title:"Comparación de políticas")[
 
-  Si queremos evitar que una política cambie demasiado con respecto a otra...
+  Para saber si una política mejora con respecto a otra, es necesario comparar sus rendimientos.
+
+  #grayed[¿Cómo medimos el rendimiento de una política?]
+
+  Y si queremos evitar que una política cambie demasiado con respecto a otra...
 
   #grayed[¿Cómo podemos medir cuánto difieren dos políticas?]
 
@@ -170,7 +179,147 @@
 
 // *****************************************************************************
 
-#focus-slide("Divergencia KL")
+#title-slide("Rendimiento de una política")
+
+// *****************************************************************************
+
+#slide(title:"Rendimiento de una política")[
+
+  El #stress[rendimiento] $eta$ de una política $pi_bold(theta)$ se define como:
+
+  #grayed[$ eta (pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [sum^infinity_(t=0) gamma^t r(s_t)] $]
+  
+  Es decir: recompensa total descontada que se espera obtener siguiendo una trayectoria $tau$ según $pi_bold(theta)$.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Comparación de políticas")[
+
+  Podemos comparar dos políticas $pi_bold(theta)$ y $pi_bold(theta)'$ mediante la diferencia de sus rendimientos:
+
+  #grayed[$ Delta_eta = eta(pi_bold(theta)) - eta(pi_bold(theta)') $]
+
+  - *Inconveniente*: es necesario obtener suficiente experiencia con las dos políticas. Esto puede ser demasiado costoso.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Identidad de Kakade y Langford")[
+
+  En lugar de calcular cada rendimiento por separado, podemos calcular solamente la diferencia, usando las ventajas de la política inicial.
+  
+  - Empleando la #stress[identidad de Kakade y Langford]:
+
+  #grayed[$ eta(pi_bold(theta)') - eta(pi_bold(theta)) = sum_s rho_(pi_bold(theta)')(s) sum_a pi_bold(theta') (a|s) A_pi_bold(theta) (s,a) $]
+
+  Siendo: $ rho_(pi_bold(theta)') (s) = P(s_0 = s) + gamma P(s_1 = s) + gamma^2 P(s_2 = s) + ... $
+
+  La expresión indica cuánto gana $pi_bold(theta)'$ respecto a $pi_bold(theta)$ en cada decisión, sumando todas las situaciones por las que pasa $pi_bold(theta)'$.
+]
+
+// *****************************************************************************
+
+#slide(title:"Comparación de políticas")[
+
+#grayed[$ eta(pi_bold(theta)') - eta(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta)') (s) sum_a colmath(pi_bold(theta')) (a|s) A_pi_bold(theta) (s,a) $]
+
+Nuestra ecucación responde a la pregunta: *"¿cómo sé si una política es mejor que otra sin tener que ejecutar la nueva política?"*.
+
+La #stress[política candidata] $pi_bold(theta)'$ aparece en dos puntos de la ecuación:
+
+- $colmath(pi_bold(theta)' (a|s))$: podemos calcularlo directamente evaluando la nueva política para un estado dado. No necesitamos ejecutar la política en el entorno.
+
+- $colmath(rho_(pi_bold(theta)')(s))$: depende de cómo evoluciona el entorno cuando seguimos la nueva política. Para conocerla necesitamos, en general, interactuar con el entorno siguiendo $pi_bold(theta)'$ y observar qué estados visita. *Este es el problema*.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Comparación de políticas")[
+
+Una alternativa es suponer que la política candidata $pi_bold(theta)'$ es *similar* a la política actual $pi_bold(theta)$, dando lugar a:
+
+#grayed[
+  $ eta(pi_bold(theta)') - eta(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta), color: blue)(s) sum_a pi_bold(theta') (a|s) A_pi_bold(theta) (s,a) $
+]
+
+*¿Por qué es razonable?* Si $pi_bold(theta)' (s)$ es similar a $pi_bold(theta) (s)$, entonces $rho_(pi_bold(theta)')(s) approx rho_(pi_bold(theta))(s),$, para todo estado $s$.
+
+- Esta estimación es válida *si* $pi_bold(theta)'$ *no se aleja demasiado de* $pi_bold(theta)$.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Comparación de políticas")[
+
+Tras el paso anterior, la mejora estimada es:
+
+#grayed[
+  $ Delta_eta = sum_s rho_pi_bold(theta)  (s) underbrace(sum_a pi_bold(theta') (a|s) A_pi_bold(theta) (s,a), "Ganancia media de la nueva política")$
+]
+ 
+1. $sum_s rho_pi_bold(theta)$ recorre los estados visitados por $pi_bold(theta)$. Es información de la que ya disponemos.
+
+2. $pi_bold(theta') (a|s) A_pi_bold(theta) (s,a)$ es la ventaja media que obtendría $pi_bold(theta)'$ en cada estado.
+
+#framed[*Se evidencia otro problema*: como solamente contamos con los datos que provienen de $pi_bold(theta)$, no conocemos la ventaja de *todas* las acciones posibles en cada estado. Sólo de la que eligió $pi_bold(theta)$.]
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Muestreo por importancia")[
+
+  La solución pasa por emplear #stress[muestreo por importancia] (_importance sampling_):
+
+  $ (pi_bold(theta) (a|s)) / (pi_bold(theta') (a|s)) = "probabilidad con la nueva" / "probabilidad con la anterior" $
+
+  - Si la nueva política favorece más la acción que la anterior, el ratio es mayor que 1.
+
+  - Si la nueva política favorece menos la acción que la anterior, el ratio es menor que 1.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Comparación de políticas")[
+
+  El uso de _importance sampling_ nos lleva a reescribir la mejora estimada como:
+
+  #grayed[$ eta(pi_bold(theta)') - eta(pi_bold(theta)) approx EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta') (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a) ]$]
+
+  ¿Cómo se usa en la práctica?
+
+  1. *Una sola vez*: interactuar con la política $pi_bold(theta)$ y registrar cada par $(s,a)$, estimando su ventaja, $A(s,a)$.
+
+  2. *Para cada política nueva* $pi_bold(theta)'$: calcular el ratio $(pi_bold(theta') (a|s)) / (pi_bold(theta) (a|s))$ utilizando los pares $(s,a)$ registrados en el paso 1 y multiplicarlo por $A(s,a)$.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Comparación de políticas")[
+
+  #framed(title:"Conclusión")[Si una política nueva traslada probabilidad hacia las acciones con mayor ventaja (medida con la política anterior), la mejora estimada es positiva.]
+
+  *¡IMPORTANTE!* Recordemos que esto solamente se cumple si la política nueva no se aleja demasiado de la anterior. 
+  
+  - Para medir cuánto difieren dos políticas, utilizamos la #stress[divergencia KL].
+
+]
+
+
+
+
+
+
+// *****************************************************************************
+
+#title-slide("Divergencia KL")
 
 // *****************************************************************************
 
@@ -275,10 +424,6 @@
 
 // *****************************************************************************
 
-#focus-slide("Comparando políticas")
-
-// *****************************************************************************
-
 #slide(title:"Comparando políticas")[
 
   Dado que las políticas definen distribuciones de probabilidad, podemos compararlas mediante la divergencia KL:
@@ -299,29 +444,113 @@
 
 // *****************************************************************************
 
-#slide(title: "Formulación de TRPO")[
+#title-slide("Objetivo de TRPO")
 
-  TRPO resuelve, en cada iteración, el siguiente #stress[problema de optimización]:
+// // *****************************************************************************
 
-  #grayed[$ max_(bold(theta)) EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] $]
+#slide(title: "Objetivo de TRPO")[
+
+  ...
+
+]
+
+
+
+
+
+
+
+
+
+
+
+
+// #slide(title: "Objetivo de TRPO")[
+
+//   El #stress[objetivo de TRPO] es maximizar la recompensa total esperada de una política, es decir, su *rendimiento*:
+
+//   #grayed[$ eta(pi_bold(theta)) &= EE [r(s_0) + gamma r(s_1) + gamma^2 r(s_2) + ...] \
+//   &= EE[sum_(t=0)^infinity gamma^t r(s_t)] $]
+
+// ]
+
+// // *****************************************************************************
+
+// #slide(title: "Objetivo de TRPO")[
+
+//   Supongamos una política $pi_bold(theta)$ y una nueva política $pi_bold(theta)'$.
+
+//   El *rendimiento* de la nueva política con respecto a la anterior se puede expresar como:
+
+//   #grayed[$ eta(pi_bold(theta)') = eta(pi_bold(theta)) + sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $]
+
+//   - $rho_(pi_bold(theta)') (s)$ es la distribución de estados visitados por la nueva política.
+
+//   $ rho_(pi_bold(theta)') (s) = P(s_0 = s) + gamma P(s_1 = s) + gamma^2 P(s_2 = s) + ... $
+
+//   - Se suma en cada situación lo buenas que son las acciones que elige $pi_bold(theta)'$, ponderando cada situación por lo a menudo que $pi_bold(theta)'$ pasará por ella.
+
+// ]
+
+
+
+// // *****************************************************************************
+
+// #slide(title: "Formulación de TRPO")[
+
+//   #stress[TRPO] resuelve, en cada iteración, el siguiente #stress[problema de optimización]:
+
+//   #grayed[$ max_(bold(theta)) EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] $]
   
-  sujeto a:
+//   sujeto a:
 
-  #grayed[$ EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
+//   #grayed[$ EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
 
-  - Un valor t
+//   - Un valor típico: $delta = 0,01$
 
-]
+// ]
 
-// *****************************************************************************
+// // *****************************************************************************
 
-#slide(title: "Formulación de TRPO")[
+// #slide(title: "Formulación de TRPO")[
 
-  #grayed[$ max_(bold(theta)) EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] \
-  s.t. #v(1cm) EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
+//   #grayed[$ max_(bold(theta)) EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] \
+//   s.t. #v(1cm) EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
 
-  - El objetivo es una estimación de cuánto mejoraría $pi_bold(theta)'$ usando datos de $pi_bold(theta)$.
-  - El cociente de importancia $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ corrige el sesgo introducido al usar datos de la política anterior (_importance sampling_).
-  - $A(s,a)$ es la ventaja: cuanto mejor fue la acción $a$ en el estado $s$ comparado con la política actual, más queremos favorecerla.
+//   - El *objetivo* es una estimación de cuánto mejoraría $pi_bold(theta)'$ usando datos de $pi_bold(theta)$.
+  
+//   - El *ratio* $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ corrige el sesgo introducido al usar datos de la política anterior. Mayor ratio significa que la nueva política favorece más la acción $a$ en el estado $s$ que la política anterior.
+  
+//   - $A(s,a)$ es la *ventaja*: cuanto mejor fue la acción $a$ en el estado $s$ comparado con la política actual, más queremos favorecerla.
 
-]
+// ]
+
+// // *****************************************************************************
+
+// #slide(title: "Formulación de TRPO")[
+
+//   ¿De dónde sale el ratio? #grayed[$(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$]
+
+//   - Muestreo por importancia (_importance sampling_).
+
+//   $ EE_(a ~ pi_bold(theta)') [A(s,a)] &=
+//   sum_a pi_bold(theta)' (a|s) A(s,a) \
+//   &= sum_a pi_bold(theta) (a|s) (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a) \
+//   &= EE_(a ~ pi_bold(theta)) [(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] $
+
+// ]
+
+// // *****************************************************************************
+
+// #slide(title: "Conexión con VPG")[
+
+//   Cuando $bold(theta)' = bold(theta)$, el ratio se vuelve 1 y el gradiente es:
+
+//   #grayed[$ nabla_bold(theta)' (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) =^(bold(theta)=bold(theta)') (nabla_bold(theta) pi_bold(theta) (a|s)) / (pi_bold(theta) (a|s)) = nabla_bold(theta) ln pi_bold(theta) (a|s) $]
+
+//   El gradiente es exactamente el mismo que el de VPG.
+
+// ]
+
+
+// // *****************************************************************************
