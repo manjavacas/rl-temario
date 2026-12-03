@@ -55,13 +55,13 @@
 
   Dada una acción $a_t$ en el estado $s_t$, definimos la #stress[función de ventaja] como:
 
-  #grayed[$ A(s_t,a_t) = q(s_t, a_t) - v(s_t) $]
+  #grayed[$ A_pi (s_t,a_t) = q_pi (s_t, a_t) - v_pi (s_t) $]
 
   ][
     #image("images/funcion_ventaja.png")
   ]
   
-  Es decir, describe cómo de bueno es tomar $a_t$ en $s_t$ en comparación con el valor estimado $v(s_t)$.
+  Es decir, describe cómo de bueno es tomar $a_t$ en $s_t$ en comparación con el valor esperado $v_pi (s_t)$.
 ]
 
 // *****************************************************************************
@@ -71,10 +71,10 @@
   #stress[VPG] (_Vanilla Policy Gradient_) es un algoritmo _on-policy_ que actualiza la política en la dirección del gradiente del rendimiento:
 
   #grayed[$
-    nabla_bold(theta) J(pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [ sum_(t=0)^T nabla_bold(theta) ln pi_bold(theta) (a|s) A(s_t, a_t)]
+    nabla_bold(theta) J(pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [ sum_(t=0)^T nabla_bold(theta) ln pi_bold(theta) (a_t|s_t) A_pi_bold(theta) (s_t, a_t)]
   $]
 
-  La actualización de $theta$ se realiza de la siguiente forma:
+  La actualización de $bold(theta)$ se realiza de la siguiente forma:
 
   #grayed[$ bold(theta) <- bold(theta) + alpha nabla_bold(theta) J(pi_bold(theta)) $]
 
@@ -118,9 +118,9 @@
 
   #cols[
 
-    #framed[3. *Cambios pequeños* en $theta$ no resultan necesariamente en cambios pequeños en $pi_bold(theta)$.]
+    #framed[3. *Cambios pequeños* en $bold(theta)$ no resultan necesariamente en cambios pequeños en $pi_bold(theta)$.]
 
-    Limitar el tamaño de la actualización de $theta$ no garantiza que la política no cambie demasiado.
+    Limitar el tamaño de la actualización de $bold(theta)$ no garantiza que la política no cambie demasiado.
 
   ][
 
@@ -145,7 +145,7 @@
 
   *Idea principal*: en vez de limitar el tamaño de las actualizaciones de $bold(theta)$, limitamos el tamaño de los cambios en la política $pi_bold(theta)$.
 
-  #framed[#emoji.books Schulman, John, et al. _Trust region policy optimization_. International conference on Machine Learning. PMLR, 2015.]
+  #framed[#emoji.books Schulman, John, et al. _Trust region policy optimization_. International Conference on Machine Learning. PMLR, 2015.]
 
 ]
 
@@ -157,7 +157,7 @@
 
   #emoji.checkmark *Estabilidad*: evita que la política cambie demasiado en una sola actualización.
 
-  #emoji.checkmark *Garantías teóricas*: en determinadas condiciones, mejora monotónica en el rendimiento de la política (cada actualización da lugar a una política que es al menos tan buena como la anterior).
+  #emoji.checkmark *Garantías teóricas*: en determinadas condiciones, mejora monótona en el rendimiento de la política (cada actualización da lugar a una política que es al menos tan buena como la anterior).
 
     - Menor dependencia de hiperparámetros.
 
@@ -185,9 +185,9 @@
 
 #slide(title:"Rendimiento de una política")[
 
-  El #stress[rendimiento] $eta$ de una política $pi_bold(theta)$ se define como:
+  El #stress[rendimiento] $J$ de una política $pi_bold(theta)$ se define como#footnote[En el artículo original de TRPO, se utiliza la notación $eta$ en lugar de $J$.]:
 
-  #grayed[$ eta (pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [sum^infinity_(t=0) gamma^t r(s_t)] $]
+  #grayed[$ J (pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [sum^infinity_(t=0) gamma^t r(s_t)] $]
   
   Es decir: recompensa total descontada que se espera obtener siguiendo una trayectoria $tau$ según $pi_bold(theta)$.
 
@@ -199,7 +199,7 @@
 
   Podemos comparar dos políticas $pi_bold(theta)$ y $pi_bold(theta)'$ mediante la diferencia de sus rendimientos:
 
-  #grayed[$ Delta_eta = eta(pi_bold(theta)) - eta(pi_bold(theta)') $]
+  #grayed[$ Delta_J = J(pi_bold(theta)') - J(pi_bold(theta)) $]
 
   - *Inconveniente*: es necesario obtener suficiente experiencia con las dos políticas. Esto puede ser demasiado costoso.
 
@@ -213,7 +213,7 @@
   
   - Empleando la #stress[identidad de Kakade y Langford]:
 
-  #grayed[$ eta(pi_bold(theta)') - eta(pi_bold(theta)) = sum_s rho_(pi_bold(theta)')(s) sum_a pi_bold(theta') (a|s) A_pi_bold(theta) (s,a) $]
+  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s rho_(pi_bold(theta)')(s) sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a) $]
 
   Siendo: $ rho_(pi_bold(theta)') (s) = P(s_0 = s) + gamma P(s_1 = s) + gamma^2 P(s_2 = s) + ... $
 
@@ -224,9 +224,9 @@
 
 #slide(title:"Comparación de políticas")[
 
-#grayed[$ eta(pi_bold(theta)') - eta(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta)') (s) sum_a colmath(pi_bold(theta')) (a|s) A_pi_bold(theta) (s,a) $]
+#grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta)') (s) sum_a colmath(pi_bold(theta)') (a|s) A_pi_bold(theta) (s,a) $]
 
-Nuestra ecucación responde a la pregunta: *"¿cómo sé si una política es mejor que otra sin tener que ejecutar la nueva política?"*.
+Nuestra ecuación responde a la pregunta: *"¿cómo sé si una política es mejor que otra sin tener que ejecutar la nueva política?"*.
 
 La #stress[política candidata] $pi_bold(theta)'$ aparece en dos puntos de la ecuación:
 
@@ -243,10 +243,10 @@ La #stress[política candidata] $pi_bold(theta)'$ aparece en dos puntos de la ec
 Una alternativa es suponer que la política candidata $pi_bold(theta)'$ es *similar* a la política actual $pi_bold(theta)$, dando lugar a:
 
 #grayed[
-  $ eta(pi_bold(theta)') - eta(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta), color: blue)(s) sum_a pi_bold(theta') (a|s) A_pi_bold(theta) (s,a) $
+  $ J(pi_bold(theta)') - J(pi_bold(theta)) approx sum_s colmath(rho_pi_bold(theta), color: blue)(s) sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a) $
 ]
 
-*¿Por qué es razonable?* Si $pi_bold(theta)' (s)$ es similar a $pi_bold(theta) (s)$, entonces $rho_(pi_bold(theta)')(s) approx rho_(pi_bold(theta))(s),$, para todo estado $s$.
+*¿Por qué es razonable?* Si $pi_bold(theta)' (dot|s)$ es similar a $pi_bold(theta) (dot|s)$, entonces $rho_(pi_bold(theta)')(s) approx rho_(pi_bold(theta))(s)$ para todo estado $s$.
 
 - Esta estimación es válida *si* $pi_bold(theta)'$ *no se aleja demasiado de* $pi_bold(theta)$.
 
@@ -259,12 +259,12 @@ Una alternativa es suponer que la política candidata $pi_bold(theta)'$ es *simi
 Tras el paso anterior, la mejora estimada es:
 
 #grayed[
-  $ Delta_eta = sum_s rho_pi_bold(theta)  (s) underbrace(sum_a pi_bold(theta') (a|s) A_pi_bold(theta) (s,a), "Ganancia media de la nueva política")$
+  $ Delta_eta approx sum_s rho_pi_bold(theta) (s) underbrace(sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a), "Ganancia media de la nueva política")$
 ]
  
-1. $sum_s rho_pi_bold(theta)$ recorre los estados visitados por $pi_bold(theta)$. Es información de la que ya disponemos.
+1. $sum_s rho_pi_bold(theta) (s)$ recorre los estados visitados por $pi_bold(theta)$. Es información de la que ya disponemos.
 
-2. $pi_bold(theta') (a|s) A_pi_bold(theta) (s,a)$ es la ventaja media que obtendría $pi_bold(theta)'$ en cada estado.
+2. $sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a)$ es la ventaja media que obtendría $pi_bold(theta)'$ en cada estado.
 
 #framed[*Se evidencia otro problema*: como solamente contamos con los datos que provienen de $pi_bold(theta)$, no conocemos la ventaja de *todas* las acciones posibles en cada estado. Sólo de la que eligió $pi_bold(theta)$.]
 
@@ -276,7 +276,7 @@ Tras el paso anterior, la mejora estimada es:
 
   La solución pasa por emplear #stress[muestreo por importancia] (_importance sampling_):
 
-  $ (pi_bold(theta) (a|s)) / (pi_bold(theta') (a|s)) = "probabilidad con la nueva" / "probabilidad con la anterior" $
+  $ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) = "probabilidad con la nueva" / "probabilidad con la anterior" $
 
   - Si la nueva política favorece más la acción que la anterior, el ratio es mayor que 1.
 
@@ -288,15 +288,15 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"Comparación de políticas")[
 
-  El uso de _importance sampling_ nos lleva a reescribir la mejora estimada como:
+  El uso de _importance sampling_ nos lleva a reescribir la mejora estimada como#footnote[Se omite el factor $1/(1-gamma)$, no relevante al ser una aproximación.]:
 
-  #grayed[$ eta(pi_bold(theta)') - eta(pi_bold(theta)) approx EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta') (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a) ]$]
+  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) approx EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a) ]$]
 
   ¿Cómo se usa en la práctica?
 
-  1. *Una sola vez*: interactuar con la política $pi_bold(theta)$ y registrar cada par $(s,a)$, estimando su ventaja, $A(s,a)$.
+  1. *Una sola vez*: interactuar con el entorno siguiendo $pi_bold(theta)$ y registrar cada par $(s,a)$, estimando su ventaja, $A_pi_bold(theta) (s,a)$.
 
-  2. *Para cada política nueva* $pi_bold(theta)'$: calcular el ratio $(pi_bold(theta') (a|s)) / (pi_bold(theta) (a|s))$ utilizando los pares $(s,a)$ registrados en el paso 1 y multiplicarlo por $A(s,a)$.
+  2. *Para cada política nueva* $pi_bold(theta)'$: calcular el ratio $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ utilizando los pares $(s,a)$ registrados en el paso 1 y multiplicarlo por $A_pi_bold(theta) (s,a)$.
 
 ]
 
@@ -312,11 +312,6 @@ Tras el paso anterior, la mejora estimada es:
 
 ]
 
-
-
-
-
-
 // *****************************************************************************
 
 #title-slide("Divergencia KL")
@@ -325,25 +320,13 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"Divergencia KL")[
 
-  La #stress[divergencia de Kullback-Leibler] (KL) es una medidade la similitud o diferencia entre dos distribuciones de probabilidad.
+  La #stress[divergencia de Kullback-Leibler] (KL) es una medida de la similitud o diferencia entre dos distribuciones de probabilidad.
 
   - Sean $P$ y $Q$ dos distribuciones de probabilidad de una variable aleatoria discreta $x$, entonces:
 
-  #grayed[$ D_("KL") = sum_x P(x) ln P(x) / Q(x) $]
+  #grayed[$ D_"KL" (P||Q) = sum_x P(x) ln P(x) / Q(x) $]
 
-  #text(size:15pt)[_Promedio ponderado por la diferencia logarítmica entre las probabilidades asignadas por $P$ y $Q$ a cada evento._]
-
-]
-
-// *****************************************************************************
-
-#slide(title:"Divergencia KL")[
-
-  #grayed[$ D_("KL") = sum_x P(x) ln P(x) / Q(x) $]
-
-  - Solamente se define si $P$ y $Q$ suman 1, y si $Q(x) > 0$ para todo $x$ tal que $P(x) > 0$.
-
-  - Es *siempre positiva*, *no  simétrica* y nula si y sólo si $P = Q$.
+  #text(size:15pt)[_Promedio, ponderado por $P$, de la diferencia logarítmica entre las probabilidades asignadas por $P$ y $Q$ a cada evento._]
 
 ]
 
@@ -351,7 +334,21 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"Divergencia KL")[
 
-  Veamos en qué consiste paso a paso ...
+  #grayed[$ D_"KL" (P||Q) = sum_x P(x) ln P(x) / Q(x) $]
+
+  - Requiere que $P$ y $Q$ sumen 1, y solamente es finita si $Q(x) > 0$ para todo $x$ tal que $P(x) > 0$.
+
+  - Es *no simétrica*: en general, $D_"KL" (P||Q) != D_"KL" (Q||P)$.
+
+  - Es *no negativa*: $D_"KL" (P||Q) >= 0$, y es *nula* si y sólo si $P = Q$.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  Veamos en qué consiste paso a paso...
 
   - Si asignamos probabilidad $p$ a un evento, y dicho evento ocurre, su *"sorpresa"* se mide como
 
@@ -359,7 +356,7 @@ Tras el paso anterior, la mejora estimada es:
 
   - Si $p=1$, la sorpresa es 0. Si $p$ es muy pequeña, la sorpresa es muy grande. 
   
-  - Utilizamos $ln$ porque convierte los productos en sumas: la probabilidad de dos eventos independientes se multiplica, pero las sorpresas de dos eventos independientes se suma.
+  - Utilizamos $ln$ porque convierte los productos en sumas: las probabilidades de dos eventos independientes se multiplican, pero sus sorpresas se suman.
 
 ]
 
@@ -380,7 +377,7 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"Divergencia KL")[
 
- Por tanto, la divergencia KL mide *cuánta sopresa extra* obtenemos al usar $Q$ para predecir cuando los datos provienen de $P$:
+ Por tanto, la divergencia KL mide *cuánta sorpresa extra* obtenemos al usar $Q$ para predecir cuando los datos provienen de $P$:
 
   $ D_("KL")(P||Q) &= H(P,Q) - H(P) \
   &= sum_x P(x) (-ln Q(x) + ln P(x)) \
@@ -406,7 +403,7 @@ Tras el paso anterior, la mejora estimada es:
 
   La *versión continua* de la divergencia KL se define tal que:
 
-  #grayed[$ D_("KL")(P||Q) = integral_(-infinity)^infinity p(x) ln p(x)/q(x) "dx" $]
+  #grayed[$ D_"KL" (P||Q) = integral_(-infinity)^infinity p(x) ln p(x)/q(x) dif x $]
 
 ]
 
@@ -424,22 +421,35 @@ Tras el paso anterior, la mejora estimada es:
 
 // *****************************************************************************
 
-#slide(title:"Comparando políticas")[
+#slide(title:"Demostración")[
 
-  Dado que las políticas definen distribuciones de probabilidad, podemos compararlas mediante la divergencia KL:
+  - Dado: $ D_"KL" (P||Q) = integral_(-infinity)^infinity p(x) ln p(x)/q(x) dif x $
 
-  #grayed[$ D_"KL" (pi_bold(theta) || pi_bold(theta)') = EE_(a ~ pi_bold(theta))[ln pi_bold(theta) (a|s) - ln pi_bold(theta)' (a|s)] $]
+  - Como: $EE_(x ~ P)[g(x)] = integral_(-infinity)^infinity p(x) g(x) dif x $
+
+  - Si: $g(x) = ln (p(x)/q(x)) $
+
+  - Entonces: $ D_"KL" (P||Q) = EE_(x ~ P)[ln (p(x)/q(x))] = EE_(x ~ P)[ln p(x) - ln q(x)] $
 ]
 
 // *****************************************************************************
 
-#slide(title:"Comparando políticas")[
+#slide(title:"Comparación de políticas")[
 
-  #grayed[$ D_"KL" (pi_bold(theta) || pi_bold(theta)') = EE_(a ~ pi_bold(theta))[ln pi_bold(theta) (a|s) - ln pi_bold(theta)' (a|s)] $]
+  Dado que las *políticas* definen distribuciones de probabilidad, podemos compararlas mediante la divergencia KL:
 
-  - Tomando las acciones que la política anterior $pi_bold(theta)$ habría tomado, medimos la diferencia entre la probabilidad que asigna a esas acciones y la probabilidad que asigna la nueva política $pi_bold(theta)'$
+  #grayed[$ D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) = EE_(a ~ pi_bold(theta) (dot|s))[ln pi_bold(theta) (a|s) - ln pi_bold(theta)' (a|s)] $]
+]
 
-  - $pi_bold(theta)'$ puede cambiar sus preferencias, pero no puedo considerar casi imposibles las acciones que $pi_bold(theta)$ tomaba con frecuencia.
+// *****************************************************************************
+
+#slide(title:"Comparación de políticas")[
+
+  #grayed[$ D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) = EE_(a ~ pi_bold(theta) (dot|s))[ln pi_bold(theta) (a|s) - ln pi_bold(theta)' (a|s)] $]
+
+  - Tomando las acciones que la política anterior $pi_bold(theta)$ habría tomado, medimos la diferencia entre la probabilidad que asigna a esas acciones y la probabilidad que asigna la nueva política $pi_bold(theta)'$.
+
+  - $pi_bold(theta)'$ puede cambiar sus preferencias, pero no puede considerar casi imposibles las acciones que $pi_bold(theta)$ tomaba con frecuencia.
 ]
 
 // *****************************************************************************
@@ -469,7 +479,7 @@ Tras el paso anterior, la mejora estimada es:
 
 //   El #stress[objetivo de TRPO] es maximizar la recompensa total esperada de una política, es decir, su *rendimiento*:
 
-//   #grayed[$ eta(pi_bold(theta)) &= EE [r(s_0) + gamma r(s_1) + gamma^2 r(s_2) + ...] \
+//   #grayed[$ J(pi_bold(theta)) &= EE [r(s_0) + gamma r(s_1) + gamma^2 r(s_2) + ...] \
 //   &= EE[sum_(t=0)^infinity gamma^t r(s_t)] $]
 
 // ]
@@ -482,7 +492,7 @@ Tras el paso anterior, la mejora estimada es:
 
 //   El *rendimiento* de la nueva política con respecto a la anterior se puede expresar como:
 
-//   #grayed[$ eta(pi_bold(theta)') = eta(pi_bold(theta)) + sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $]
+//   #grayed[$ J(pi_bold(theta)') = J(pi_bold(theta)) + sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $]
 
 //   - $rho_(pi_bold(theta)') (s)$ es la distribución de estados visitados por la nueva política.
 
