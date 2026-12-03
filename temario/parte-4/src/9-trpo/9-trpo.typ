@@ -55,7 +55,7 @@
 
   Dada una acción $a_t$ en el estado $s_t$, definimos la #stress[función de ventaja] como:
 
-  #grayed[$ A_pi (s_t,a_t) = q_pi (s_t, a_t) - v_pi (s_t) $]
+  #grayed[$ hat(A)_pi (s_t,a_t) = q_pi (s_t, a_t) - v_pi (s_t) $]
 
   ][
     #image("images/funcion_ventaja.png")
@@ -71,7 +71,7 @@
   #stress[VPG] (_Vanilla Policy Gradient_) es un algoritmo _on-policy_ que actualiza la política en la dirección del gradiente del rendimiento:
 
   #grayed[$
-    nabla_bold(theta) J(pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [ sum_(t=0)^T nabla_bold(theta) ln pi_bold(theta) (a_t|s_t) A_pi_bold(theta) (s_t, a_t)]
+    nabla_bold(theta) J(pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [ sum_(t=0)^T nabla_bold(theta) ln pi_bold(theta) (a_t|s_t) hat(A)_pi_bold(theta) (s_t, a_t)]
   $]
 
   La actualización de $bold(theta)$ se realiza de la siguiente forma:
@@ -169,11 +169,11 @@
 
   Para saber si una política mejora con respecto a otra, es necesario comparar sus rendimientos.
 
-  #grayed[¿Cómo medimos el rendimiento de una política?]
+  #grayed[_¿Cómo medimos el rendimiento de una política?_]
 
   Y si queremos evitar que una política cambie demasiado con respecto a otra...
 
-  #grayed[¿Cómo podemos medir cuánto difieren dos políticas?]
+  #grayed[_¿Cómo podemos medir cuánto difieren dos políticas?_]
 
 ]
 
@@ -213,7 +213,7 @@
   
   - Empleando la #stress[identidad de Kakade y Langford]:
 
-  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s rho_(pi_bold(theta)')(s) sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a) $]
+  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s rho_(pi_bold(theta)')(s) sum_a pi_bold(theta)' (a|s) hat(A)_pi_bold(theta) (s,a) $]
 
   Siendo: $ rho_(pi_bold(theta)') (s) = P(s_0 = s) + gamma P(s_1 = s) + gamma^2 P(s_2 = s) + ... $
 
@@ -224,7 +224,7 @@
 
 #slide(title:"Comparación de políticas")[
 
-#grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta)') (s) sum_a colmath(pi_bold(theta)') (a|s) A_pi_bold(theta) (s,a) $]
+#grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta)') (s) sum_a colmath(pi_bold(theta)') (a|s) hat(A)_pi_bold(theta) (s,a) $]
 
 Nuestra ecuación responde a la pregunta: *"¿cómo sé si una política es mejor que otra sin tener que ejecutar la nueva política?"*.
 
@@ -243,7 +243,7 @@ La #stress[política candidata] $pi_bold(theta)'$ aparece en dos puntos de la ec
 Una alternativa es suponer que la política candidata $pi_bold(theta)'$ es *similar* a la política actual $pi_bold(theta)$, dando lugar a:
 
 #grayed[
-  $ J(pi_bold(theta)') - J(pi_bold(theta)) approx sum_s colmath(rho_pi_bold(theta), color: blue)(s) sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a) $
+  $ J(pi_bold(theta)') - J(pi_bold(theta)) approx sum_s colmath(rho_pi_bold(theta), color: blue)(s) sum_a pi_bold(theta)' (a|s) hat(A)_pi_bold(theta) (s,a) $
 ]
 
 *¿Por qué es razonable?* Si $pi_bold(theta)' (dot|s)$ es similar a $pi_bold(theta) (dot|s)$, entonces $rho_(pi_bold(theta)')(s) approx rho_(pi_bold(theta))(s)$ para todo estado $s$.
@@ -259,12 +259,12 @@ Una alternativa es suponer que la política candidata $pi_bold(theta)'$ es *simi
 Tras el paso anterior, la mejora estimada es:
 
 #grayed[
-  $ Delta_eta approx sum_s rho_pi_bold(theta) (s) underbrace(sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a), "Ganancia media de la nueva política")$
+  $ Delta_eta approx sum_s rho_pi_bold(theta) (s) underbrace(sum_a pi_bold(theta)' (a|s) hat(A)_pi_bold(theta) (s,a), "Ganancia media de la nueva política")$
 ]
  
 1. $sum_s rho_pi_bold(theta) (s)$ recorre los estados visitados por $pi_bold(theta)$. Es información de la que ya disponemos.
 
-2. $sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a)$ es la ventaja media que obtendría $pi_bold(theta)'$ en cada estado.
+2. $sum_a pi_bold(theta)' (a|s) hat(A)_pi_bold(theta) (s,a)$ es la ventaja media que obtendría $pi_bold(theta)'$ en cada estado.
 
 #framed[*Se evidencia otro problema*: como solamente contamos con los datos que provienen de $pi_bold(theta)$, no conocemos la ventaja de *todas* las acciones posibles en cada estado. Sólo de la que eligió $pi_bold(theta)$.]
 
@@ -290,13 +290,13 @@ Tras el paso anterior, la mejora estimada es:
 
   El uso de _importance sampling_ nos lleva a reescribir la mejora estimada como#footnote[Se omite el factor $1/(1-gamma)$, no relevante al ser una aproximación.]:
 
-  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) approx EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a) ]$]
+  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) approx EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) hat(A)_pi_bold(theta) (s,a) ]$]
 
   ¿Cómo se usa en la práctica?
 
-  1. *Una sola vez*: interactuar con el entorno siguiendo $pi_bold(theta)$ y registrar cada par $(s,a)$, estimando su ventaja, $A_pi_bold(theta) (s,a)$.
+  1. *Una sola vez*: interactuar con el entorno siguiendo $pi_bold(theta)$ y registrar cada par $(s,a)$, estimando su ventaja, $hat(A)_pi_bold(theta) (s,a)$.
 
-  2. *Para cada política nueva* $pi_bold(theta)'$: calcular el ratio $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ utilizando los pares $(s,a)$ registrados en el paso 1 y multiplicarlo por $A_pi_bold(theta) (s,a)$.
+  2. *Para cada política nueva* $pi_bold(theta)'$: calcular el ratio $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ utilizando los pares $(s,a)$ registrados en el paso 1 y multiplicarlo por $hat(A)_pi_bold(theta) (s,a)$.
 
 ]
 
@@ -467,7 +467,7 @@ Tras el paso anterior, la mejora estimada es:
 
   Se define tal que:
 
-  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a)] $]
+  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) hat(A)_pi_bold(theta) (s,a)] $]
 
 ]
 
@@ -476,15 +476,15 @@ Tras el paso anterior, la mejora estimada es:
 #slide(title: "Repasando lo visto...")[
 
   1. Identidad de Kakade y Langford para comparar rendimientos:
-   $ Delta_J = sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $
+   $ Delta_J = sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) hat(A)_(pi_bold(theta))(s,a) $
   
 
   2. Sustituimos $rho_(pi_bold(theta)') (s)$ por $rho_(pi_bold(theta)) (s)$:
-   $ Delta_J approx sum_s rho_(pi_bold(theta)) (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $
+   $ Delta_J approx sum_s rho_(pi_bold(theta)) (s) sum_a pi_bold(theta)' (a|s) hat(A)_(pi_bold(theta))(s,a) $
 
   3. Aplicamos muestreo por importancia y llegamos al *objetivo sustituto*:
 
-  $ Delta_J approx EE_(s,a ~ pi_bold(theta))[ r dot A_pi_bold(theta)(s,a) ] = cal(L)_bold(theta) (bold(theta)'), $ $ r = (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) $
+  $ Delta_J approx EE_(s,a ~ pi_bold(theta))[ r dot hat(A)_pi_bold(theta)(s,a) ] = cal(L)_bold(theta) (bold(theta)'), $ $ r = (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) $
 
 ]
 
@@ -500,7 +500,7 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title: "Objetivo sustituto")[
 
-  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a)] $]
+  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) hat(A)_pi_bold(theta) (s,a)] $]
 
   Dos propiedades importantes:
 
@@ -544,7 +544,7 @@ Tras el paso anterior, la mejora estimada es:
 
   #grayed[$ J(pi_bold(theta)') >=  J(pi_bold(theta)) + cal(L)_bold(theta) (bold(theta)') - C dot D^max_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $]
 
-  $ C = (4 epsilon gamma) / (1 - gamma)^2,\ epsilon = max_(s,a) |A_pi_bold(theta)(s,a)|,\ D_"KL"^max = max_s D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $
+  $ C = (4 epsilon gamma) / (1 - gamma)^2,\ epsilon = max_(s,a) |hat(A)_pi_bold(theta)(s,a)|,\ D_"KL"^max = max_s D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $
 
 ]
 
@@ -568,11 +568,107 @@ Tras el paso anterior, la mejora estimada es:
 
  El #stress[problema de optimización] que resuelve TRPO en la práctica es:
 
-  #grayed[$ max_(bold(theta)') cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta)(s,a)] \ 
-  s.a. #v(1cm) EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
+  #grayed[$ max_(bold(theta)') cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) hat(A)_pi_bold(theta)(s,a)] \
+  "s.a." quad EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s))] <= delta $]
 
   - $delta$ es un hiperparámetro que controla *cuánto puede cambiar la política* en cada iteración. Un valor típico: $delta = 0,01$.
 
   - Con estos cambios se pierde la garantía de mejora monótona (pasa a ser aproximada), pero se mantiene la estabilidad.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Regla de actualización")[
+
+  Aproximando $cal(L)$ de forma lineal y la KL de forma cuadrática alrededor de $bold(theta)$, los autores obtienen la #stress[regla de actualización de TRPO]:
+
+  #grayed[$ bold(theta) <- bold(theta) + sqrt((2 delta) / (g^top F^(-1) g)) F^(-1) g $]
+
+  donde $F^(-1) g$ es el gradiente natural ($g$ es el gradiente de $cal(L)$ y $F$ es la matriz de Fisher).
+
+  - Esta actualización cae justo en el límite de la región de confianza *aproximada*#footnote[Véanse los detalles en el artículo original.].
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Regla de actualización")[
+
+  #grayed[$ bold(theta) <- bold(theta) + sqrt((2 delta) / (g^top F^(-1) g)) F^(-1) g $]
+
+  #emoji.warning *PROBLEMA*: la matriz de Fisher $F$ es enorme, y su inversión es inviable.
+
+  - Los autores proponen el cálculo de $F^(-1) g$ mediante el método de *gradiente conjugado*, que permite resolver sistemas lineales sin necesidad de invertir la matriz $F$.
+
+  - No necesitamos $F^(-1)$, sólo necesitamos el vector $x = F^(-1) g$. Calcularlo equivale a resolver el sistema lineal $F x = g$.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Gradiente conjugado")[
+
+  El #stress[gradiente conjugado] es un método iterativo: construye la solución de $F x = g$ paso a paso, sin formar ni invertir $F$.
+
+  - En la práctica, bastan unas *10 iteraciones* para obtener una buena aproximación de $x approx F^(-1) g$.
+
+  #framed[Pasamos de almacenar una matriz de $n times n$ a trabajar solo con vectores de tamaño $n$, siendo $n$ el número de parámetros de la red.]
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Búsqueda lineal")[
+
+  La regla de actualización proviene de una *aproximación*. Si aplicamos el paso completo, la KL real podría superar $delta$, o el objetivo sustituto podría empeorar.
+
+  Por ello, TRPO aplica una #stress[búsqueda lineal] (_backtracking line search_): 
+
+  $ bold(theta)_k + beta^j Delta_bold(theta), quad j=0,1,2,..., quad beta in (0,1) $
+  
+  - Se prueba el paso completo y, si no es válido, se reduce progresivamente hasta que se cumpla:
+
+  #grayed[$ D_"KL" (pi_bold(theta) || pi_bold(theta)') <= delta quad "y" quad cal(L)_bold(theta) (bold(theta)') > 0 $]
+
+  - Si ningún paso es válido, la política no se actualiza.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Estimación de la ventaja")[
+
+  TRPO necesita estimar $hat(A)_pi_bold(theta) (s,a)$ para cada par $(s,a)$ recogido. Para ello, se entrena un #stress[crítico] $hat(v)_bold(omega) (s)$ que aproxima la función de valor.
+
+  - Esto hace TRPO un algoritmo #stress[_actor-critic_].
+
+  - La ventaja se suele estimar mediante *GAE* (_Generalized Advantage Estimation_)#footnote[El TRPO original usaba estimaciones Monte Carlo. GAE se propuso un año después y es lo habitual hoy en día.], que controla el equilibrio entre sesgo y varianza mediante un parámetro $lambda in [0,1]$.
+
+  #framed[#emoji.books Schulman, John, et al. _High-dimensional continuous control using generalized advantage estimation_. ICLR, 2016.]
+
+]
+
+// *****************************************************************************
+
+#slide(title:"GAE")[
+
+  #stress[GAE] (_Generalized Advantage Estimation_) estima la ventaja como una suma ponderada de errores TD#footnote[No confundir este $delta_t$ con el $delta$ de la región de confianza.]:
+
+  #grayed[$ A_t = sum_(l=0)^infinity (gamma lambda)^l delta_(t+l), quad "con" quad delta_t = r_t + gamma hat(v)_bold(omega) (s_(t+1)) - hat(v)_bold(omega) (s_t) $]
+
+  - Si $lambda = 0$, $A_t = delta_t$ (TD de un paso) $->$ baja varianza, pero sesgado si $hat(v)_bold(omega)$ es inexacto.
+
+  - Si $lambda = 1$, $A_t = G_t - hat(v)_bold(omega) (s_t)$ (Monte Carlo) $->$ sin sesgo, pero con alta varianza.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"GAE")[
+
+    #grayed[$ A_t = sum_(l=0)^infinity (gamma lambda)^l delta_(t+l), quad "con" quad delta_t = r_t + gamma hat(v)_bold(omega) (s_(t+1)) - hat(v)_bold(omega) (s_t) $]
+
+    #framed[$lambda$ regula cuánto confiamos en las recompensas observadas frente a las estimaciones del crítico. Un valor típico: $lambda = 0,95$.]
 
 ]
