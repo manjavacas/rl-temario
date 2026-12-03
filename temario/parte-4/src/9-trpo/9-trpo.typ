@@ -456,111 +456,123 @@ Tras el paso anterior, la mejora estimada es:
 
 #title-slide("Objetivo de TRPO")
 
-// // *****************************************************************************
+// *****************************************************************************
 
 #slide(title: "Objetivo de TRPO")[
 
-  ...
+  #framed(title:[*TRPO* emplea un objetivo sustituto (_surrogate objective_)])[
+  - Se trata de una aproximación de la mejora de rendimiento.
+  - Solo válida si la política candidata es cercana a la política actual.
+  ]
+
+  Se define tal que:
+
+  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a)] $]
 
 ]
 
+// *****************************************************************************
 
+#slide(title: "Repasando lo visto...")[
 
-
-
-
-
-
-
-
-
-
-// #slide(title: "Objetivo de TRPO")[
-
-//   El #stress[objetivo de TRPO] es maximizar la recompensa total esperada de una política, es decir, su *rendimiento*:
-
-//   #grayed[$ J(pi_bold(theta)) &= EE [r(s_0) + gamma r(s_1) + gamma^2 r(s_2) + ...] \
-//   &= EE[sum_(t=0)^infinity gamma^t r(s_t)] $]
-
-// ]
-
-// // *****************************************************************************
-
-// #slide(title: "Objetivo de TRPO")[
-
-//   Supongamos una política $pi_bold(theta)$ y una nueva política $pi_bold(theta)'$.
-
-//   El *rendimiento* de la nueva política con respecto a la anterior se puede expresar como:
-
-//   #grayed[$ J(pi_bold(theta)') = J(pi_bold(theta)) + sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $]
-
-//   - $rho_(pi_bold(theta)') (s)$ es la distribución de estados visitados por la nueva política.
-
-//   $ rho_(pi_bold(theta)') (s) = P(s_0 = s) + gamma P(s_1 = s) + gamma^2 P(s_2 = s) + ... $
-
-//   - Se suma en cada situación lo buenas que son las acciones que elige $pi_bold(theta)'$, ponderando cada situación por lo a menudo que $pi_bold(theta)'$ pasará por ella.
-
-// ]
-
-
-
-// // *****************************************************************************
-
-// #slide(title: "Formulación de TRPO")[
-
-//   #stress[TRPO] resuelve, en cada iteración, el siguiente #stress[problema de optimización]:
-
-//   #grayed[$ max_(bold(theta)) EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] $]
+  1. Identidad de Kakade y Langford para comparar rendimientos:
+   $ Delta_J = sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $
   
-//   sujeto a:
 
-//   #grayed[$ EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
+  2. Sustituimos $rho_(pi_bold(theta)') (s)$ por $rho_(pi_bold(theta)) (s)$:
+   $ Delta_J approx sum_s rho_(pi_bold(theta)) (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $
 
-//   - Un valor típico: $delta = 0,01$
+  3. Aplicamos muestreo por importancia y llegamos al *objetivo sustituto*:
 
-// ]
+  $ Delta_J approx EE_(s,a ~ pi_bold(theta))[ r dot A_pi_bold(theta)(s,a) ] = cal(L)_bold(theta) (bold(theta)'), $ $ r = (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) $
 
-// // *****************************************************************************
+]
 
-// #slide(title: "Formulación de TRPO")[
+// *****************************************************************************
 
-//   #grayed[$ max_(bold(theta)) EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] \
-//   s.t. #v(1cm) EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
+#slide(title: "Objetivo sustituto")[
 
-//   - El *objetivo* es una estimación de cuánto mejoraría $pi_bold(theta)'$ usando datos de $pi_bold(theta)$.
+  #table(columns:3, inset:1em)[$Delta_J$][Mejora real del rendimiento.][No calculable sin ejecutar $pi_bold(theta)'$.][$cal(L)_bold(theta) (bold(theta)')$][Mejora estimada (*objetivo sustituto*)][Calculable con datos de $pi_bold(theta)$.]
+
+]
+
+// *****************************************************************************
+
+#slide(title: "Objetivo sustituto")[
+
+  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a)] $]
+
+  Dos propiedades importantes:
+
+  #framed[1. Vale $0$ cuando $bold(theta)' = bold(theta)$. Si $r = 1$, la ventaja media de una política con respecto a sí misma es cero, porque $EE_(a ~ pi_bold(theta))[q_(pi_bold(theta))(s,a)] = v_pi_bold(theta)(s)$.]
   
-//   - El *ratio* $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ corrige el sesgo introducido al usar datos de la política anterior. Mayor ratio significa que la nueva política favorece más la acción $a$ en el estado $s$ que la política anterior.
-  
-//   - $A(s,a)$ es la *ventaja*: cuanto mejor fue la acción $a$ en el estado $s$ comparado con la política actual, más queremos favorecerla.
+  Es decir, si no hay cambio, la mejora estimada es nula (como debe ser).
+]
 
-// ]
+// *****************************************************************************
 
-// // *****************************************************************************
+#slide(title: "Conexión con VPG")[
 
-// #slide(title: "Formulación de TRPO")[
+  #framed[2. Su gradiente en $bold(theta)'=bold(theta)$ es exactamente el mismo que el de VPG.] 
+ 
+  Cuando $bold(theta)' = bold(theta)$, el $r=1$ y el gradiente es:
 
-//   ¿De dónde sale el ratio? #grayed[$(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$]
+  #grayed[$ nabla_bold(theta)' (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) =^(bold(theta)=bold(theta)') (nabla_bold(theta) pi_bold(theta) (a|s)) / (pi_bold(theta) (a|s)) = nabla_bold(theta) ln pi_bold(theta) (a|s) $]
 
-//   - Muestreo por importancia (_importance sampling_).
+  Visto así, VPG da un único paso de gradiente sobre $cal(L)$ y descarta los datos, mientras que TRPO aprovecha mejor esos mismos datos.
 
-//   $ EE_(a ~ pi_bold(theta)') [A(s,a)] &=
-//   sum_a pi_bold(theta)' (a|s) A(s,a) \
-//   &= sum_a pi_bold(theta) (a|s) (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a) \
-//   &= EE_(a ~ pi_bold(theta)) [(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A(s,a)] $
+]
 
-// ]
+// *****************************************************************************
 
-// // *****************************************************************************
+#slide(title: "Diferencias con VPG")[
 
-// #slide(title: "Conexión con VPG")[
+  #cols[
+  - *VPG* limita el tamaño de paso (_step size_)mediante distancia euclídea en el espacio de parámetros $bold(theta)$.
 
-//   Cuando $bold(theta)' = bold(theta)$, el ratio se vuelve 1 y el gradiente es:
+  - *TRPO* limita la distancia entre las distribuciones de acciones.
+  ][
+    #image("images/vpg_vs_trpo.png")
+  ]
+]
 
-//   #grayed[$ nabla_bold(theta)' (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) =^(bold(theta)=bold(theta)') (nabla_bold(theta) pi_bold(theta) (a|s)) / (pi_bold(theta) (a|s)) = nabla_bold(theta) ln pi_bold(theta) (a|s) $]
+// *****************************************************************************
 
-//   El gradiente es exactamente el mismo que el de VPG.
+#slide(title:"Cota de mejora")[
 
-// ]
+  Los autores de TRPO demuestran, además, que la mejora de rendimiento real está acotada:
 
+  #grayed[$ J(pi_bold(theta)') >=  J(pi_bold(theta)) + cal(L)_bold(theta) (bold(theta)') - C dot D^max_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $]
 
-// // *****************************************************************************
+  $ C = (4 epsilon gamma) / (1 - gamma)^2,\ epsilon = max_(s,a) |A_pi_bold(theta)(s,a)|,\ D_"KL"^max = max_s D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Cota de mejora")[
+
+    #grayed[$ J(pi_bold(theta)') >=  J(pi_bold(theta)) + cal(L)_bold(theta) (bold(theta)') - C dot D^max_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $]
+
+  - La nueva política gana, como mínimo, lo que estima $cal(L)$, menos una penalización por alejarse. Esa penalización es el coste de haber usado $rho_pi_bold(theta)$ en lugar de $rho_pi_bold(theta)'$.
+
+  - En el peor caso, la política se queda como está, pero nunca empeora (la mejora es *monótona*).
+
+  - Se trata de una formulación teórica, *es inviable obtenerla en la práctica* (el valor de $C$ es enorme, $D_"KL"^max$ requiere recorrer todos los estados).
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Implementación práctica")[
+
+ El #stress[problema de optimización] que resuelve TRPO en la práctica es:
+
+  #grayed[$ max_(bold(theta)') cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta)(s,a)] \ 
+  s.a. #v(1cm) EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) <= delta] $]
+
+  - $delta$ es un hiperparámetro que controla *cuánto puede cambiar la política* en cada iteración. Un valor típico: $delta = 0,01$.
+
+  - Con estos cambios se pierde la garantía de mejora monótona (pasa a ser aproximada), pero se mantiene la estabilidad.
+
+]
