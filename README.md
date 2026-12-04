@@ -68,11 +68,15 @@ make -B         # recompila todo
 make list       # muestra cada fuente y su PDF
 ```
 
-## ✍️ Uso y licencia
+🤖 Uso de IA
+
+El uso de herramientas de IA generativa en la elaboración de este temario se ha limitado principalmente a: generación de gráficos, traducción y revisión de la notación matemática. Todo el contenido ha sido revisado y validado manualmente, manteniendo el criterio y la responsabilidad del autor sobre los materiales incluidos.
+
+## ✍️ Distribución y licencia
 
 Este material se distribuye bajo licencia [CC BY-NC 4.0](LICENSE).
 
-Cita: 
+Puedes citarlo mediante la siguiente referencia:
 
 ```bibtex
 @software{manjavacas2026rltemario,
