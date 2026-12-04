@@ -7,3 +7,6 @@ venv/
 
 # Modelos que guardan los ejemplos al entrenar
 *.pth
+
+# VSCode
+.vscode
