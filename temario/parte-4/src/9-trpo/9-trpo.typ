@@ -20,7 +20,7 @@
 
 #front-slide(
   title: "Aprendizaje por refuerzo",
-  subtitle: "Trust Region Policy Optimization (TRPO)",
+  subtitle: [_Trust Region Policy Optimization_ (TRPO)],
   authors: "Antonio Manjavacas",
 )
 
@@ -55,7 +55,7 @@
 
   Dada una acción $a_t$ en el estado $s_t$, definimos la #stress[función de ventaja] como:
 
-  #grayed[$ hat(A)_pi (s_t,a_t) = q_pi (s_t, a_t) - v_pi (s_t) $]
+  #grayed[$ A_pi (s_t,a_t) = q_pi (s_t, a_t) - v_pi (s_t) $]
 
   ][
     #image("images/funcion_ventaja.png")
@@ -71,7 +71,7 @@
   #stress[VPG] (_Vanilla Policy Gradient_) es un algoritmo _on-policy_ que actualiza la política en la dirección del gradiente del rendimiento:
 
   #grayed[$
-    nabla_bold(theta) J(pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [ sum_(t=0)^T nabla_bold(theta) ln pi_bold(theta) (a_t|s_t) hat(A)_pi_bold(theta) (s_t, a_t)]
+    nabla_bold(theta) J(pi_bold(theta)) = EE_(tau ~ pi_bold(theta)) [ sum_(t=0)^T nabla_bold(theta) ln pi_bold(theta) (a_t|s_t) A_pi_bold(theta) (s_t, a_t)]
   $]
 
   La actualización de $bold(theta)$ se realiza de la siguiente forma:
@@ -122,6 +122,8 @@
 
     Limitar el tamaño de la actualización de $bold(theta)$ no garantiza que la política no cambie demasiado.
 
+    - #text(size:15pt)[Ej. en una política gaussiana, mover la media $0,1$ no importa si $sigma=1$, pero es un cambio enorme si $sigma = 0,01$.]
+
   ][
 
     #image("images/theta_vs_politica.png")
@@ -131,13 +133,13 @@
 
 // *****************************************************************************
 
-#title-slide("Trust Region Policy Optimization")
+#title-slide("¿Qué es TRPO?")
 
 // *****************************************************************************
 
 #slide(title:"TRPO")[
 
-  #stress[Trust Region Policy Optimization] (TRPO) es un algoritmo propuesto por Schulman et al. (2015) que mejora el rendimiento de los métodos basados en gradiente de la política.
+  #stress[Trust Region Policy Optimization] (TRPO; _optimización de políticas mediante región de confianza_) es un algoritmo propuesto por Schulman et al. (2015) que mejora el rendimiento de los métodos basados en gradiente de la política.
 
   - Basado en gradiente de la política, _on-policy_.
 
@@ -159,7 +161,7 @@
 
   #emoji.checkmark *Garantías teóricas*: en determinadas condiciones, mejora monótona en el rendimiento de la política (cada actualización da lugar a una política que es al menos tan buena como la anterior).
 
-    - Menor dependencia de hiperparámetros.
+  #emoji.checkmark Menor dependencia de *hiperparámetros*.
 
 ]
 
@@ -211,11 +213,11 @@
 
   En lugar de calcular cada rendimiento por separado, podemos calcular solamente la diferencia, usando las ventajas de la política inicial.
   
-  - Empleando la #stress[identidad de Kakade y Langford]:
+  - Empleando la #stress[identidad de Kakade y Langford]#footnote[#text(14pt)[Kakade, S., & Langford, J. (2002). Approximately optimal approximate reinforcement learning. ICML.]]:
 
-  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s rho_(pi_bold(theta)')(s) sum_a pi_bold(theta)' (a|s) hat(A)_pi_bold(theta) (s,a) $]
+  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s rho_(pi_bold(theta)')(s) sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a) $]
 
-  Siendo: $ rho_(pi_bold(theta)') (s) = P(s_0 = s) + gamma P(s_1 = s) + gamma^2 P(s_2 = s) + ... $
+  Siendo: $quad quad rho_(pi_bold(theta)') (s) = P(s_0 = s) + gamma P(s_1 = s) + gamma^2 P(s_2 = s) + ... $
 
   La expresión indica cuánto gana $pi_bold(theta)'$ respecto a $pi_bold(theta)$ en cada decisión, sumando todas las situaciones por las que pasa $pi_bold(theta)'$.
 ]
@@ -224,7 +226,7 @@
 
 #slide(title:"Comparación de políticas")[
 
-#grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta)') (s) sum_a colmath(pi_bold(theta)') (a|s) hat(A)_pi_bold(theta) (s,a) $]
+#grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) = sum_s colmath(rho_pi_bold(theta)') (s) sum_a colmath(pi_bold(theta)') (a|s) A_pi_bold(theta) (s,a) $]
 
 Nuestra ecuación responde a la pregunta: *"¿cómo sé si una política es mejor que otra sin tener que ejecutar la nueva política?"*.
 
@@ -243,7 +245,7 @@ La #stress[política candidata] $pi_bold(theta)'$ aparece en dos puntos de la ec
 Una alternativa es suponer que la política candidata $pi_bold(theta)'$ es *similar* a la política actual $pi_bold(theta)$, dando lugar a:
 
 #grayed[
-  $ J(pi_bold(theta)') - J(pi_bold(theta)) approx sum_s colmath(rho_pi_bold(theta), color: blue)(s) sum_a pi_bold(theta)' (a|s) hat(A)_pi_bold(theta) (s,a) $
+  $ J(pi_bold(theta)') - J(pi_bold(theta)) approx sum_s colmath(rho_pi_bold(theta), color: blue)(s) sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a) $
 ]
 
 *¿Por qué es razonable?* Si $pi_bold(theta)' (dot|s)$ es similar a $pi_bold(theta) (dot|s)$, entonces $rho_(pi_bold(theta)')(s) approx rho_(pi_bold(theta))(s)$ para todo estado $s$.
@@ -259,12 +261,12 @@ Una alternativa es suponer que la política candidata $pi_bold(theta)'$ es *simi
 Tras el paso anterior, la mejora estimada es:
 
 #grayed[
-  $ Delta_eta approx sum_s rho_pi_bold(theta) (s) underbrace(sum_a pi_bold(theta)' (a|s) hat(A)_pi_bold(theta) (s,a), "Ganancia media de la nueva política")$
+  $ Delta_J approx sum_s rho_pi_bold(theta) (s) underbrace(sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a), "Ganancia media de la nueva política")$
 ]
  
 1. $sum_s rho_pi_bold(theta) (s)$ recorre los estados visitados por $pi_bold(theta)$. Es información de la que ya disponemos.
 
-2. $sum_a pi_bold(theta)' (a|s) hat(A)_pi_bold(theta) (s,a)$ es la ventaja media que obtendría $pi_bold(theta)'$ en cada estado.
+2. $sum_a pi_bold(theta)' (a|s) A_pi_bold(theta) (s,a)$ es la ventaja media que obtendría $pi_bold(theta)'$ en cada estado.
 
 #framed[*Se evidencia otro problema*: como solamente contamos con los datos que provienen de $pi_bold(theta)$, no conocemos la ventaja de *todas* las acciones posibles en cada estado. Sólo de la que eligió $pi_bold(theta)$.]
 
@@ -274,13 +276,15 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"Muestreo por importancia")[
 
-  La solución pasa por emplear #stress[muestreo por importancia] (_importance sampling_):
+  La solución pasa por emplear #stress[_importance sampling_] #text(size:19pt)[(muestreo por importancia)]#footnote[Condición: $pi_bold(theta)(a|s) > 0$ donde $pi_bold(theta)'(a|s) > 0$.]:
 
-  $ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) = "probabilidad con la nueva" / "probabilidad con la anterior" $
+  $ sum_a pi_bold(theta)' (a|s) dot A_pi_bold(theta) (s,a) = sum_a pi_bold(theta) (a|s) dot (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) dot A_pi_bold(theta) (s,a) = EE_(a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) dot A_pi_bold(theta) (s,a)] $
 
-  - Si la nueva política favorece más la acción que la anterior, el ratio es mayor que 1.
+  #grayed[$r = (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) = "probabilidad con la nueva" / "probabilidad con la anterior" $]
 
-  - Si la nueva política favorece menos la acción que la anterior, el ratio es menor que 1.
+  - Si la nueva política favorece más la acción que la anterior, el ratio $r>1$.
+
+  - Si la nueva política favorece menos la acción que la anterior, $r < 1$.
 
 ]
 
@@ -288,15 +292,15 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"Comparación de políticas")[
 
-  El uso de _importance sampling_ nos lleva a reescribir la mejora estimada como#footnote[Se omite el factor $1/(1-gamma)$, no relevante al ser una aproximación.]:
+  El uso de _importance sampling_ nos lleva a reescribir la mejora estimada como#footnote[Se omite el factor $1/(1-gamma)$, al ser constante.]:
 
-  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) approx EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) hat(A)_pi_bold(theta) (s,a) ]$]
+  #grayed[$ J(pi_bold(theta)') - J(pi_bold(theta)) approx EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a) ]$]
 
   ¿Cómo se usa en la práctica?
 
-  1. *Una sola vez*: interactuar con el entorno siguiendo $pi_bold(theta)$ y registrar cada par $(s,a)$, estimando su ventaja, $hat(A)_pi_bold(theta) (s,a)$.
+  1. *Una sola vez*: interactuar con el entorno siguiendo $pi_bold(theta)$ y registrar cada par $(s,a)$, estimando su ventaja, $A_pi_bold(theta) (s,a)$.
 
-  2. *Para cada política nueva* $pi_bold(theta)'$: calcular el ratio $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ utilizando los pares $(s,a)$ registrados en el paso 1 y multiplicarlo por $hat(A)_pi_bold(theta) (s,a)$.
+  2. *Para cada política nueva* $pi_bold(theta)'$: calcular el ratio $(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s))$ utilizando los pares $(s,a)$ registrados en el paso 1 y multiplicarlo por $A_pi_bold(theta) (s,a)$.
 
 ]
 
@@ -348,7 +352,16 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"Divergencia KL")[
 
-  Veamos en qué consiste paso a paso...
+  #figure(image("images/divergencia_kl.png"))
+
+]
+
+
+// *****************************************************************************
+
+#slide(title:"Divergencia KL")[
+
+  #framed[Veamos en qué consiste #stress[paso a paso]...]
 
   - Si asignamos probabilidad $p$ a un evento, y dicho evento ocurre, su *"sorpresa"* se mide como
 
@@ -421,6 +434,14 @@ Tras el paso anterior, la mejora estimada es:
 
 // *****************************************************************************
 
+#slide(title:"Divergencia KL")[
+
+  #figure(image("images/kl_esperanza.png"))
+
+]
+
+// *****************************************************************************
+
 #slide(title:"Demostración")[
 
   - Dado: $ D_"KL" (P||Q) = integral_(-infinity)^infinity p(x) ln p(x)/q(x) dif x $
@@ -454,7 +475,7 @@ Tras el paso anterior, la mejora estimada es:
 
 // *****************************************************************************
 
-#title-slide("Objetivo de TRPO")
+#title-slide("Objetivo sustituto")
 
 // *****************************************************************************
 
@@ -467,7 +488,7 @@ Tras el paso anterior, la mejora estimada es:
 
   Se define tal que:
 
-  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) hat(A)_pi_bold(theta) (s,a)] $]
+  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a)] $]
 
 ]
 
@@ -476,15 +497,15 @@ Tras el paso anterior, la mejora estimada es:
 #slide(title: "Repasando lo visto...")[
 
   1. Identidad de Kakade y Langford para comparar rendimientos:
-   $ Delta_J = sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) hat(A)_(pi_bold(theta))(s,a) $
+   $ Delta_J = sum_s rho_(pi_bold(theta)') (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $
   
 
-  2. Sustituimos $rho_(pi_bold(theta)') (s)$ por $rho_(pi_bold(theta)) (s)$:
-   $ Delta_J approx sum_s rho_(pi_bold(theta)) (s) sum_a pi_bold(theta)' (a|s) hat(A)_(pi_bold(theta))(s,a) $
+  2. Sustituimos $rho_(pi_bold(theta)') (s)$ por $rho_(pi_bold(theta)) (s)$ (asumiendo que son similares):
+   $ Delta_J approx sum_s rho_(pi_bold(theta)) (s) sum_a pi_bold(theta)' (a|s) A_(pi_bold(theta))(s,a) $
 
   3. Aplicamos muestreo por importancia y llegamos al *objetivo sustituto*:
 
-  $ Delta_J approx EE_(s,a ~ pi_bold(theta))[ r dot hat(A)_pi_bold(theta)(s,a) ] = cal(L)_bold(theta) (bold(theta)'), $ $ r = (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) $
+  $ Delta_J approx EE_(s,a ~ pi_bold(theta))[ r dot A_pi_bold(theta)(s,a) ] = cal(L)_bold(theta) (bold(theta)'), $ $ r = (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) $
 
 ]
 
@@ -500,7 +521,7 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title: "Objetivo sustituto")[
 
-  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) hat(A)_pi_bold(theta) (s,a)] $]
+  #grayed[$ cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta))[(pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta) (s,a)] $]
 
   Dos propiedades importantes:
 
@@ -528,7 +549,7 @@ Tras el paso anterior, la mejora estimada es:
 #slide(title: "Diferencias con VPG")[
 
   #cols[
-  - *VPG* limita el tamaño de paso (_step size_)mediante distancia euclídea en el espacio de parámetros $bold(theta)$.
+  - *VPG* limita el tamaño de paso (_step size_) mediante distancia euclídea en el espacio de parámetros $bold(theta)$.
 
   - *TRPO* limita la distancia entre las distribuciones de acciones.
   ][
@@ -544,7 +565,7 @@ Tras el paso anterior, la mejora estimada es:
 
   #grayed[$ J(pi_bold(theta)') >=  J(pi_bold(theta)) + cal(L)_bold(theta) (bold(theta)') - C dot D^max_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $]
 
-  $ C = (4 epsilon gamma) / (1 - gamma)^2,\ epsilon = max_(s,a) |hat(A)_pi_bold(theta)(s,a)|,\ D_"KL"^max = max_s D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $
+  $ C = (4 epsilon gamma) / (1 - gamma)^2,\ epsilon = max_(s,a) |A_pi_bold(theta)(s,a)|,\ D_"KL"^max = max_s D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s)) $
 
 ]
 
@@ -568,14 +589,26 @@ Tras el paso anterior, la mejora estimada es:
 
  El #stress[problema de optimización] que resuelve TRPO en la práctica es:
 
-  #grayed[$ max_(bold(theta)') cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) hat(A)_pi_bold(theta)(s,a)] \
+  #grayed[$ max_(bold(theta)') cal(L)_bold(theta) (bold(theta)') = EE_(s,a ~ pi_bold(theta)) [ (pi_bold(theta)' (a|s)) / (pi_bold(theta) (a|s)) A_pi_bold(theta)(s,a)] \
   "s.a." quad EE_(s ~ pi_bold(theta)) [D_"KL" (pi_bold(theta) (dot|s) || pi_bold(theta)' (dot|s))] <= delta $]
 
-  - $delta$ es un hiperparámetro que controla *cuánto puede cambiar la política* en cada iteración. Un valor típico: $delta = 0,01$.
+  - $delta$ es un hiperparámetro que controla *cuánto puede cambiar la política* en cada iteración. Un valor típico: $delta = 0,01$. Define la #stress[región de confianza].
 
   - Con estos cambios se pierde la garantía de mejora monótona (pasa a ser aproximada), pero se mantiene la estabilidad.
 
 ]
+
+// *****************************************************************************
+
+#slide(title: "Objetivo sustituto y región de confianza")[
+
+  #figure(image("images/trpo_objetivo_surrogado.png"))
+
+]
+
+// *****************************************************************************
+
+#focus-slide("Regla de actualización")
 
 // *****************************************************************************
 
@@ -590,6 +623,15 @@ Tras el paso anterior, la mejora estimada es:
   - Esta actualización cae justo en el límite de la región de confianza *aproximada*#footnote[Véanse los detalles en el artículo original.].
 
 ]
+
+// *****************************************************************************
+
+#slide(title:"Regla de actualización")[
+
+  #figure(image("images/trpo_regla_actualizacion.png"))
+
+]
+
 
 // *****************************************************************************
 
@@ -637,9 +679,35 @@ Tras el paso anterior, la mejora estimada es:
 
 // *****************************************************************************
 
+#slide(title:"Búsqueda lineal")[
+
+  #figure(image("images/trpo_busqueda_lineal.png"))
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Regla de actualización resultante")[
+
+  Incorporando este mecanismo de búsqueda lineal, la #stress[actualización de pesos] pasa a realizarse tal que:
+
+  #grayed[
+    $ bold(theta)' = bold(theta) + beta^j sqrt((2 delta)/(g^top F^(-1)g))F^(-1)g $
+  ]
+
+  Donde $beta in (0,1)$ es el coeficiente de búsqueda lineal y $j in {0, ..., K}$ es el entero no negativo más pequeño tal que $pi_bold(theta)'$ satisface la restricción KL $<= delta$ y produce una mejora tal que $cal(L)_bold(theta) (bold(theta)') > 0$. 
+
+]
+
+// *****************************************************************************
+
+#focus-slide("GAE")
+
+// *****************************************************************************
+
 #slide(title:"Estimación de la ventaja")[
 
-  TRPO necesita estimar $hat(A)_pi_bold(theta) (s,a)$ para cada par $(s,a)$ recogido. Para ello, se entrena un #stress[crítico] $hat(v)_bold(omega) (s)$ que aproxima la función de valor.
+  TRPO necesita estimar $hat(A)_pi_(bold(theta)) (s,a) approx A_pi_bold(theta) (s,a)$ para cada par $(s,a)$ recogido. Para ello, se entrena un #stress[crítico] $hat(v)_bold(omega) (s)$ que aproxima la función de valor.
 
   - Esto hace TRPO un algoritmo #stress[_actor-critic_].
 
@@ -653,13 +721,13 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"GAE")[
 
-  #stress[GAE] (_Generalized Advantage Estimation_) estima la ventaja como una suma ponderada de errores TD#footnote[No confundir este $delta_t$ con el $delta$ de la región de confianza.]:
+  #stress[GAE] (_Generalized Advantage Estimation_; *estimación generalizada de la ventaja*) estima la ventaja como una suma ponderada de errores TD#footnote[No confundir este $delta_t$ con el $delta$ de la región de confianza.]:
 
-  #grayed[$ A_t = sum_(l=0)^infinity (gamma lambda)^l delta_(t+l), quad "con" quad delta_t = r_t + gamma hat(v)_bold(omega) (s_(t+1)) - hat(v)_bold(omega) (s_t) $]
+  #grayed[$ hat(A)_t = sum_(l=0)^infinity (gamma lambda)^l delta_(t+l), quad "con" quad delta_t = r_t + gamma hat(v)_bold(omega) (s_(t+1)) - hat(v)_bold(omega) (s_t) $]
 
-  - Si $lambda = 0$, $A_t = delta_t$ (TD de un paso) $->$ baja varianza, pero sesgado si $hat(v)_bold(omega)$ es inexacto.
+  - Si $lambda = 0$, $hat(A)_t = delta_t$ (TD de un paso) $->$ baja varianza, pero sesgado si $hat(v)_bold(omega)$ es inexacto.
 
-  - Si $lambda = 1$, $A_t = G_t - hat(v)_bold(omega) (s_t)$ (Monte Carlo) $->$ sin sesgo, pero con alta varianza.
+  - Si $lambda = 1$, $hat(A)_t = G_t - hat(v)_bold(omega) (s_t)$ (Monte Carlo) $->$ sin sesgo, pero con alta varianza.
 
 ]
 
@@ -667,8 +735,138 @@ Tras el paso anterior, la mejora estimada es:
 
 #slide(title:"GAE")[
 
-    #grayed[$ A_t = sum_(l=0)^infinity (gamma lambda)^l delta_(t+l), quad "con" quad delta_t = r_t + gamma hat(v)_bold(omega) (s_(t+1)) - hat(v)_bold(omega) (s_t) $]
+    #grayed[$ hat(A)_t = sum_(l=0)^infinity (gamma lambda)^l delta_(t+l), quad "con" quad delta_t = r_t + gamma hat(v)_bold(omega) (s_(t+1)) - hat(v)_bold(omega) (s_t) $]
 
     #framed[$lambda$ regula cuánto confiamos en las recompensas observadas frente a las estimaciones del crítico. Un valor típico: $lambda = 0,95$.]
 
+    - En la práctica, se calcula hacia atrás:
+
+    $ hat(A)_t = delta_t + gamma lambda hat(A)_(t+1) $
+
 ]
+
+// *****************************************************************************
+
+#slide(title:"GAE")[
+
+  #figure(image("images/gae.png"))
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Ejemplo")[
+
+  En un videojuego, un agente salta, coge una moneda y diez pasos después muere por una mala decisión. 
+  
+  - MC culparía al salto por la muerte posterior $->$ eso es ruido. 
+  
+  - _1-step_ TD sólo miraría la moneda y se fiaría del crítico posteriormente $->$ puede estar mal entrenado. 
+  
+  - GAE da al salto el crédito de lo que ocurrió poco después y deja que el futuro lejano pese cada vez menos.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"Ejemplo")[
+
+  #figure(image("images/gae_ejemplo.png"))
+
+]
+
+// *****************************************************************************
+
+#title-slide("Algoritmo TRPO")
+
+// *****************************************************************************
+
+#slide(title: "Algoritmo TRPO (1/3)")[
+
+  1. *Entrada*: parámetros iniciales de la política $bold(theta)_0$ y de la función de valor $bold(omega)_0$.
+  2. *Hiperparámetros*: límite de la divergencia KL $delta$, coeficiente de la búsqueda lineal $beta$ y número máximo de reducciones $K$.
+  3. *para* $k = 0, 1, 2, ...$ *hacer*
+  #pad(left: 1.5em)[
+    4. Recoger un conjunto de trayectorias $cal(D)_k = {tau_i}$ ejecutando la política $pi_k = pi_(bold(theta)_k)$ en el entorno.
+    5. Calcular los retornos acumulados (_rewards-to-go_) $hat(R)_t$.
+    6. Estimar las ventajas $hat(A)_t$ (con cualquier método, p. ej. GAE) a partir de la función de valor actual $hat(v)_(bold(omega)_k)$.
+    7. Estimar el gradiente de la política:
+       $ hat(g)_k = 1 / abs(cal(D)_k) sum_(tau in cal(D)_k) sum_(t=0)^T nabla_bold(theta) ln pi_bold(theta) (a_t|s_t) |_(bold(theta)_k) hat(A)_t $
+  ]
+
+]
+
+// *****************************************************************************
+
+#slide(title: "Algoritmo TRPO (2/3)")[
+
+
+    8. Usar el gradiente conjugado para calcular
+       $ hat(x)_k approx hat(F)_k^(-1) hat(g)_k $
+       donde $hat(F)_k$ es la hessiana de la divergencia KL media muestral (matriz de Fisher).
+    9. Actualizar la política mediante búsqueda lineal:
+       $ bold(theta)_(k+1) = bold(theta)_k + beta^j sqrt((2 delta) / (hat(x)_k^top hat(F)_k hat(x)_k)) hat(x)_k $
+       donde $j in {0, 1, 2, ..., K}$ es el menor valor que mejora el objetivo sustituto muestral y cumple la restricción de KL muestral.
+
+]
+
+// *****************************************************************************
+
+#slide(title: "Algoritmo TRPO (3/3)")[
+
+    10. Ajustar la función de valor por regresión sobre el error cuadrático medio:
+        $ bold(omega)_(k+1) = op("arg min", limits: #true)_bold(omega) 1 / (abs(cal(D)_k) T) sum_(tau in cal(D)_k) sum_(t=0)^T (hat(v)_bold(omega) (s_t) - hat(R)_t)^2 $
+        normalmente mediante algún algoritmo de descenso de gradiente.
+ 
+  11. *fin para*
+]
+
+// *****************************************************************************
+
+#slide(title: "Implementación")[
+
+  Una implementación de referencia es la que encontramos en la librería *Spinning Up in Depp RL*, de OpenAI:\ 
+  
+  https://github.com/openai/spinningup/tree/master/spinup/algos/tf1/trpo.
+
+]
+
+// *****************************************************************************
+
+#title-slide("Limitaciones de TRPO")
+
+// *****************************************************************************
+
+#slide(title:"TRPO: limitaciones")[
+
+  Principales #stress[limitaciones de TRPO]:
+
+  #emoji.crossmark *Coste computacional*, especialmente en el cálculo del gradiente conjugado.
+
+  #emoji.crossmark *Implementación compleja*: el gradiente conjugado, matriz de Fisher, búsqueda lineal... son difíciles de implementar y depurar.
+
+  #emoji.crossmark *Baja eficiencia muestral*: es _on-policy_, así que cada lote se usa en una sola actualización y después se descarta. Además, necesita lotes grandes para estimar bien $g$ y $F$.
+
+]
+
+// *****************************************************************************
+
+#slide(title:"TRPO: limitaciones")[
+
+  #emoji.crossmark *Arquitecturas restringidas*: no es compatible con redes que comparten parámetros entre la política y el crítico, ni con capas que introducen ruido, como _dropout_.
+
+  #emoji.crossmark *Garantías aproximadas*: la mejora monótona solo está demostrada para la versión teórica. Al usar la KL media, una restricción en lugar de la penalización y estimaciones muestrales, la garantía deja de ser estricta.
+
+  #framed[Estas limitaciones motivaron #stress[PPO] (_Proximal Policy Optimization_).]
+
+]
+
+// *****************************************************************************
+
+#front-slide(
+  title: "Aprendizaje por refuerzo",
+  subtitle: [_Trust Region Policy Optimization_ (TRPO)],
+  authors: "Antonio Manjavacas",
+)
+
+// *****************************************************************************
