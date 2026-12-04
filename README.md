@@ -31,7 +31,12 @@ Elaborado por [Antonio Manjavacas](https://www.linkedin.com/in/antonio-manjavaca
 
 ### Parte 4. [Aprendizaje por refuerzo profundo](temario/parte-4/)
 
-> **📝 _TO-DO_**
+9. [DQN](temario/parte-4/9-dqn.pdf)
+10. [TRPO](temario/parte-4/10-trpo.pdf)
+11. PPO
+12. DDPG
+13. TD3
+14. SAC
 
 ## 📁 Material
 

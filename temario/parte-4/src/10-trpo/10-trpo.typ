@@ -19,7 +19,7 @@
 // *****************************************************************************
 
 #front-slide(
-  title: "Aprendizaje por refuerzo",
+  title: "Aprendizaje por refuerzo profundo",
   subtitle: [_Trust Region Policy Optimization_ (TRPO)],
   authors: "Antonio Manjavacas",
 )
@@ -864,7 +864,7 @@ Tras el paso anterior, la mejora estimada es:
 // *****************************************************************************
 
 #front-slide(
-  title: "Aprendizaje por refuerzo",
+  title: "Aprendizaje por refuerzo profundo",
   subtitle: [_Trust Region Policy Optimization_ (TRPO)],
   authors: "Antonio Manjavacas",
 )
